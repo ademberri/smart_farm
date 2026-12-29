@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#203f35" />
+    <meta
+      name="description"
+      content="A live smart farm demo powered by Hadoop HDFS and Apache Spark."
+    />
+    <title>Fieldwise — Your farm, in focus</title>
+    <link rel="icon" href="/static/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/static/styles.css" />
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to dashboard</a>
+    <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="i-grid" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+        <rect x="3" y="14" width="7" height="7" rx="1.5" />
+        <rect x="14" y="14" width="7" height="7" rx="1.5" />
+      </symbol>
+      <symbol id="i-flow" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="6" height="6" rx="1.5" />
+        <rect x="15" y="15" width="6" height="6" rx="1.5" />
+        <path d="M6 9v9h9M9 6h9v9" />
+      </symbol>
+      <symbol id="i-sensor" viewBox="0 0 24 24">
+        <path
+          d="M12 14v7M8 21h8M5.5 5.5a9.2 9.2 0 0 0 0 13M18.5 5.5a9.2 9.2 0 0 1 0 13M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7"
+        />
+        <circle cx="12" cy="12" r="1.5" />
+      </symbol>
+      <symbol id="i-leaf" viewBox="0 0 24 24">
+        <path d="M19 4C8 3 3 8 5 14s10 7 13 0c1-3 1-7 1-10ZM4 21l10-11" />
+      </symbol>
+      <symbol id="i-drop" viewBox="0 0 24 24">
+        <path d="M12 3S5 11 5 15a7 7 0 0 0 14 0c0-4-7-12-7-12Z" />
+        <path d="M8 15a4 4 0 0 0 4 4" />
+      </symbol>
+      <symbol id="i-temp" viewBox="0 0 24 24">
+        <path d="M9 14.5V5a3 3 0 0 1 6 0v9.5a5 5 0 1 1-6 0Z" />
+        <path d="M12 8v10" />
+        <circle cx="12" cy="18" r="1" />
+      </symbol>
+      <symbol id="i-ph" viewBox="0 0 24 24">
+        <path d="M9 3h6M10 3v7L4 19a1.3 1.3 0 0 0 1 2h14a1.3 1.3 0 0 0 1-2l-6-9V3M7 15h10" />
+      </symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" /></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
+      </symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" /></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 4 12 8-12 8Z" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6" /></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24">
+        <path d="m12 3 10 18H2L12 3ZM12 9v5M12 17v.5" />
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v6M12 7v.5" />
+      </symbol>
+      <symbol id="i-server" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="18" height="7" rx="2" />
+        <rect x="3" y="14" width="18" height="7" rx="2" />
+        <path d="M7 6.5h.5M7 17.5h.5M12 6.5h5M12 17.5h5" />
+      </symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 4v6h6M4 9a9 9 0 1 1-1 7" /></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 1v3M12 20v3M1 12h3M20 12h3M4 4l2 2M18 18l2 2M4 20l2-2M18 6l2-2" />
+      </symbol>
+    </svg>
+
+    <aside class="sidebar">
+      <a class="brand" href="/#overview" aria-label="Fieldwise home"
+        ><span class="brand-mark"
+          ><svg class="icon"><use href="#i-leaf" /></svg></span
+        >fieldwise<span class="brand-period">.</span></a
+      >
+      <div class="workspace-label">Your workspace</div>
+      <nav aria-label="Main navigation">
+        <a class="nav-link active" href="#overview" data-view="overview" aria-current="page"
+          ><svg class="icon"><use href="#i-grid" /></svg>Farm overview</a
+        >
+        <a class="nav-link" href="#pipeline" data-view="pipeline"
+          ><svg class="icon"><use href="#i-flow" /></svg>Data pipeline<span class="nav-dot"></span
+        ></a>
+        <a class="nav-link" href="#readings" data-view="readings"
+          ><svg class="icon"><use href="#i-sensor" /></svg>Sensor readings</a
+        >
+      </nav>
+      <div class="sidebar-note">
+        <span class="little-leaf">🌱</span><strong>Small signals.<br />Better decisions.</strong>
+        <p>A little understanding goes a long way in your field.</p>
+        <button class="text-button" id="rules-button">
+          View demo rules<svg class="icon"><use href="#i-arrow" /></svg>
+        </button>
+      </div>
+      <div class="sidebar-footer">
+        <div class="avatar">MF</div>
+        <div><strong>Medjerda farm</strong><span>Simulation workspace</span></div>
+        <span class="workspace-status" title="Local demo"></span>
+      </div>
+    </aside>
+
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <svg class="icon"><use href="#i-leaf" /></svg><span>Workspace</span
+          ><span class="slash">/</span><strong id="breadcrumb-page">Farm overview</strong>
+        </div>
+        <div class="topbar-right">
+          <button class="demo-tag" id="topbar-rules" aria-haspopup="dialog" title="View demo rules">
+            Demo rules</button
+          ><span class="date" id="today"></span>
+          <div class="mini-avatar" aria-label="Demo farm">MF</div>
+        </div>
+      </header>
+      <main id="main">
+        <div id="connection-error" class="connection-error" role="alert" hidden>
+          The dashboard cannot reach the API. Retrying automatically…
+        </div>
+        <div class="page-heading">
+          <div>
+            <div class="heading-context">
+              <span class="small-square"></span><span id="farm-name">Medjerda demo farm</span>
+              <span class="context-divider">/</span> 3 growing zones
+            </div>
+            <h1 id="page-title">Your farm, in focus.</h1>
+            <p id="page-subtitle">A live look at what’s happening beneath the surface.</p>
+          </div>
+          <div class="heading-actions">
+            <span class="live-state" id="live-state"
+              ><span class="status-dot"></span><span>Connecting</span></span
+            ><button class="button secondary" id="pause-button">
+              <svg class="icon"><use href="#i-pause" /></svg><span>Pause sensors</span>
+            </button>
+          </div>
+        </div>
+
+        <section id="view-overview" class="view" aria-label="Farm overview">
+          <div class="metric-grid" id="metric-grid">
+            <article class="metric">
+              <div class="metric-icon moisture">
+                <svg class="icon"><use href="#i-drop" /></svg>
+              </div>
+              <div class="metric-main">
+                <span class="metric-label">Soil moisture</span>
+                <div class="metric-number"><span id="metric-moisture">—</span><small>%</small></div>
+                <span class="metric-caption">Farm average · latest readings</span>
+              </div>
+              <div class="metric-range">Demo range<span>30–65%</span></div>
+            </article>
+            <article class="metric">
+              <div class="metric-icon temperature">
+                <svg class="icon"><use href="#i-temp" /></svg>
+              </div>
+              <div class="metric-main">
+                <span class="metric-label">Soil temperature</span>
+                <div class="metric-number">
+                  <span id="metric-temperature">—</span><small>°C</small>
+                </div>
+                <span class="metric-caption">Farm average · latest readings</span>
+              </div>
+              <div class="metric-range">Demo range<span>10–35°C</span></div>
+            </article>
+            <article class="metric">
+              <div class="metric-icon acidity">
+                <svg class="icon"><use href="#i-ph" /></svg>
+              </div>
+              <div class="metric-main">
+                <span class="metric-label">Soil pH</span>
+                <div class="metric-number"><span id="metric-ph">—</span><small>pH</small></div>
+                <span class="metric-caption">Farm average · latest readings</span>
+              </div>
+              <div class="metric-range">Demo range<span>5.5–7.5</span></div>
+            </article>
+          </div>
+
+          <div class="field-grid">
+            <section class="panel field-panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>The lay of your land</h2>
+                  <p>Select a zone to explore its soil.</p>
+                </div>
+                <span class="soft-tag"
+                  ><span class="status-dot"></span
+                  ><span id="zones-normal">Waiting for readings</span></span
+                >
+              </div>
+              <div class="farm-map">
+                <svg
+                  viewBox="0 0 760 315"
+                  class="field-illustration"
+                  role="img"
+                  aria-labelledby="map-title map-desc"
+                >
+                  <title id="map-title">Three simulated growing zones</title>
+                  <desc id="map-desc">
+                    Zone A grows tomatoes, Zone B has olive trees, and Zone C grows peppers. Use the
+                    zone buttons below to select a field. This is an illustrative layout.
+                  </desc>
+                  <defs>
+                    <pattern id="map-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                      <path d="M24 0H0V24" fill="none" stroke="#d7dfd1" stroke-width=".6" />
+                    </pattern>
+                    <pattern
+                      id="rows-a"
+                      width="18"
+                      height="18"
+                      patternUnits="userSpaceOnUse"
+                      patternTransform="rotate(-29)"
+                    >
+                      <path d="M4 0V18M9 0V18" stroke="#9cae7c" stroke-width="2" opacity=".55" />
+                    </pattern>
+                    <pattern
+                      id="rows-c"
+                      width="14"
+                      height="14"
+                      patternUnits="userSpaceOnUse"
+                      patternTransform="rotate(28)"
+                    >
+                      <path d="M4 0V14M8 0V14" stroke="#b0ac71" stroke-width="1.6" opacity=".6" />
+                    </pattern>
+                    <pattern id="olives" width="35" height="31" patternUnits="userSpaceOnUse">
+                      <circle cx="15" cy="15" r="6" fill="#8eaa88" />
+                      <circle cx="14" cy="13" r="4.7" fill="#a5b99b" />
+                    </pattern>
+                    <filter id="label-shadow">
+                      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-opacity=".08" />
+                    </filter>
+                  </defs>
+                  <rect width="760" height="315" fill="#e9eee2" />
+                  <rect width="760" height="315" fill="url(#map-grid)" />
+                  <path
+                    d="M-40 110Q90 50 195 95T390 60T620 70T810 20M-20 142Q100 88 199 126T392 95T625 101T800 56M-20 174Q100 120 200 158T392 127T625 133T800 88"
+                    stroke="#d4ddcc"
+                    stroke-width="1.5"
+                    fill="none"
+                    opacity=".7"
+                  />
+                  <path
+                    d="M-30 262Q130 300 260 271T510 290T810 247M-30 280Q130 320 260 290T510 308T810 266"
+                    stroke="#d4ddcc"
+                    fill="none"
+                  />
+                  <path
+                    d="M87 334 329 6M299 330 480 48M193 177 657 144"
+                    stroke="#f8f6ec"
+                    stroke-width="16"
+                    fill="none"
+                  />
+                  <path
+                    d="M87 334 329 6M299 330 480 48M193 177 657 144"
+                    stroke="#d9d6c3"
+                    stroke-width="1"
+                    stroke-dasharray="3 5"
+                    fill="none"
+                  />
+                  <g class="map-parcel" data-zone="zone-a">
+                    <path class="parcel-base" d="m116 80 192-44-88 132-148 32Z" fill="#c6d3ac" />
+                    <path d="m116 80 192-44-88 132-148 32Z" fill="url(#rows-a)" />
+                    <path class="parcel-outline" d="m116 80 192-44-88 132-148 32Z" />
+                  </g>
+                  <g class="map-parcel" data-zone="zone-b">
+                    <path class="parcel-base" d="m333 36 228 26 75 69-389 27Z" fill="#c3d1b4" />
+                    <path d="m333 36 228 26 75 69-389 27Z" fill="url(#olives)" />
+                    <path class="parcel-outline" d="m333 36 228 26 75 69-389 27Z" />
+                  </g>
+                  <g class="map-parcel" data-zone="zone-c">
+                    <path class="parcel-base" d="m245 186 390-28-63 108-393 10Z" fill="#d3d1a8" />
+                    <path d="m245 186 390-28-63 108-393 10Z" fill="url(#rows-c)" />
+                    <path class="parcel-outline" d="m245 186 390-28-63 108-393 10Z" />
+                  </g>
+                  <g fill="#a9b799">
+                    <circle cx="44" cy="228" r="12" />
+                    <circle cx="59" cy="250" r="9" />
+                    <circle cx="677" cy="175" r="12" />
+                    <circle cx="696" cy="197" r="9" />
+                    <circle cx="664" cy="201" r="10" />
+                    <circle cx="630" cy="39" r="8" />
+                    <circle cx="650" cy="48" r="11" />
+                  </g>
+                  <g transform="translate(111 224)">
+                    <path d="m0 12 17-11 19 10-17 11Z" fill="#a5ad9b" />
+                    <path d="M0 12v15l19 11V22Z" fill="#c4c9ba" />
+                    <path d="m19 22 17-11v16L19 38Z" fill="#d9ddcf" />
+                    <path d="m-4-1 19-12L40 0 20 13Z" fill="#859082" />
+                    <path d="M15-13v14L-4 12V-1Z" fill="#7d8878" />
+                  </g>
+                  <g class="map-label" transform="translate(129 107)" filter="url(#label-shadow)">
+                    <rect width="120" height="43" rx="7" />
+                    <circle class="map-status" data-zone="zone-a" cx="17" cy="21" r="4" />
+                    <text x="30" y="18">Zone A</text>
+                    <text class="map-crop" x="30" y="33">Tomatoes</text>
+                  </g>
+                  <g class="map-label" transform="translate(379 75)" filter="url(#label-shadow)">
+                    <rect width="128" height="43" rx="7" />
+                    <circle class="map-status" data-zone="zone-b" cx="17" cy="21" r="4" />
+                    <text x="30" y="18">Zone B</text>
+                    <text class="map-crop" x="30" y="33">Olive trees</text>
+                  </g>
+                  <g class="map-label" transform="translate(367 207)" filter="url(#label-shadow)">
+                    <rect width="120" height="43" rx="7" />
+                    <circle class="map-status" data-zone="zone-c" cx="17" cy="21" r="4" />
+                    <text x="30" y="18">Zone C</text>
+                    <text class="map-crop" x="30" y="33">Peppers</text>
+                  </g>
+                  <g transform="translate(709 23)">
+                    <text x="0" y="0" text-anchor="middle" fill="#6f7c69" font-size="10">N</text>
+                    <path d="m0 8-5 17 5-4 5 4Z" fill="#77856f" />
+                  </g>
+                  <text x="18" y="296" font-size="10" fill="#798472">
+                    Illustrative field layout
+                  </text>
+                </svg>
+                <div class="map-key">
+                  <span class="key-dot"></span>Sensor location <span class="key-line"></span>Access
+                  lane
+                </div>
+              </div>
+              <div
+                class="zone-selector"
+                id="zone-selector"
+                role="group"
+                aria-label="Select a farm zone"
+              ></div>
+            </section>
+
+            <section class="panel detail-panel">
+              <div class="panel-heading">
+                <div>
+                  <h2 id="selected-title">Zone A <span>Tomatoes</span></h2>
+                  <p id="selected-area">0.8 ha · Simulated soil sensor</p>
+                </div>
+                <span class="zone-letter" id="selected-letter">A</span>
+              </div>
+              <div class="zone-condition" id="zone-condition">
+                <span class="badge waiting">Waiting</span>
+                <p>First readings are on their way through the pipeline.</p>
+              </div>
+              <div class="detail-measurements" id="detail-measurements"></div>
+              <div class="simulation">
+                <div class="simulation-heading">
+                  <svg class="icon"><use href="#i-spark" /></svg>
+                  <h3>Try a little “what if”</h3>
+                </div>
+                <p>Change this zone’s conditions. Watch the soil respond.</p>
+                <div class="simulation-buttons">
+                  <button class="scenario-button" data-action="drought">
+                    <svg class="icon"><use href="#i-sun" /></svg>Simulate drought</button
+                  ><button class="scenario-button" data-action="watering">
+                    <svg class="icon"><use href="#i-drop" /></svg>Simulate watering
+                  </button>
+                </div>
+                <div class="scenario-footer">
+                  <span id="active-scenario">Scenario: Normal</span
+                  ><button
+                    id="reset-scenario"
+                    class="reset-button"
+                    title="Return the selected zone to its normal conditions"
+                  >
+                    <svg class="icon"><use href="#i-reset" /></svg>Reset
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <div class="insights-grid">
+            <section class="panel chart-panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>Moisture over time</h2>
+                  <p>Latest processed reading per zone.</p>
+                </div>
+                <select id="chart-range" aria-label="Chart time range">
+                  <option value="300">Last 5 minutes</option>
+                  <option value="900">Last 15 minutes</option>
+                  <option value="60">Last minute</option>
+                </select>
+              </div>
+              <div class="chart-legend" id="chart-legend"></div>
+              <div class="chart-wrapper" id="chart">
+                <div class="empty-state">
+                  The chart will grow as Spark processes your first readings.
+                </div>
+              </div>
+              <div class="chart-footer">
+                <span><i class="range-swatch"></i>Demo moisture range: 30–65%</span
+                ><span id="chart-updated">Waiting for Spark</span>
+              </div>
+            </section>
+            <section class="panel observations-panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>From the soil</h2>
+                  <p>Your latest field observations.</p>
+                </div>
+                <span class="observations-icon"
+                  ><svg class="icon"><use href="#i-leaf" /></svg
+                ></span>
+              </div>
+              <div id="observations" class="observations">
+                <div class="empty-state">Soil observations appear here once readings arrive.</div>
+              </div>
+              <button class="panel-link" data-navigate="readings">
+                Explore sensor readings<svg class="icon"><use href="#i-arrow" /></svg>
+              </button>
+            </section>
+          </div>
+
+          <section class="pipeline-strip">
+            <div class="pipeline-strip-title">
+              <svg class="icon"><use href="#i-flow" /></svg>
+              <div>
+                <strong>A small farm. A real data journey.</strong
+                ><span>Follow each reading from sensor to screen.</span>
+              </div>
+            </div>
+            <div class="pipeline-mini">
+              <span><i class="mini-dot" id="mini-sensor"></i>Sensors</span
+              ><svg class="icon"><use href="#i-arrow" /></svg
+              ><span><i class="mini-dot" id="mini-hdfs"></i>HDFS</span
+              ><svg class="icon"><use href="#i-arrow" /></svg
+              ><span><i class="mini-dot" id="mini-spark"></i>Spark</span
+              ><svg class="icon"><use href="#i-arrow" /></svg><span>Dashboard</span>
+            </div>
+            <button
+              class="round-button"
+              data-navigate="pipeline"
+              aria-label="Explore data pipeline"
+            >
+              <svg class="icon"><use href="#i-arrow" /></svg>
+            </button>
+          </section>
+        </section>
+
+        <section id="view-pipeline" class="view" aria-label="Data pipeline" hidden>
+          <div class="pipeline-explainer">
+            <div class="pipeline-intro">
+              <span class="intro-icon"
+                ><svg class="icon"><use href="#i-flow" /></svg
+              ></span>
+              <div>
+                <h2>Every reading has a journey.</h2>
+                <p>
+                  Synthetic sensors create the signals. Hadoop stores them. Spark turns them into a
+                  view of your soil.
+                </p>
+              </div>
+            </div>
+            <div id="pipeline-stages" class="pipeline-stages"></div>
+          </div>
+          <div id="pipeline-stats" class="pipeline-stats"></div>
+          <div class="pipeline-details">
+            <section class="panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>Under the hood</h2>
+                  <p>A deliberately small, single-machine demonstration.</p>
+                </div>
+              </div>
+              <dl class="technical-details" id="technical-details"></dl>
+            </section>
+            <section class="panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>Explore the real tools</h2>
+                  <p>Open the services behind this dashboard.</p>
+                </div>
+              </div>
+              <div class="service-links">
+                <a id="hdfs-link" href="http://localhost:9870" target="_blank" rel="noopener"
+                  ><span class="service-icon hdfs"
+                    ><svg class="icon"><use href="#i-server" /></svg></span
+                  ><span
+                    ><strong>Hadoop NameNode</strong
+                    ><small>Stored files, blocks, and DataNode health</small></span
+                  ><svg class="icon"><use href="#i-arrow" /></svg></a
+                ><a id="spark-link" href="http://localhost:4040" target="_blank" rel="noopener"
+                  ><span class="service-icon spark"
+                    ><svg class="icon"><use href="#i-spark" /></svg></span
+                  ><span
+                    ><strong>Apache Spark</strong
+                    ><small>Streaming batches, SQL plans, and jobs</small></span
+                  ><svg class="icon"><use href="#i-arrow" /></svg></a
+                ><a href="/docs" target="_blank" rel="noopener"
+                  ><span class="service-icon api"
+                    ><svg class="icon"><use href="#i-flow" /></svg></span
+                  ><span
+                    ><strong>API documentation</strong
+                    ><small>Live results, scenarios, and CSV export</small></span
+                  ><svg class="icon"><use href="#i-arrow" /></svg
+                ></a>
+              </div>
+              <div class="architecture-note">
+                <svg class="icon"><use href="#i-info" /></svg>
+                <p>
+                  Spark runs with two local threads. HDFS uses one DataNode and one replica. This
+                  demonstrates the architecture on your computer.
+                </p>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section id="view-readings" class="view" aria-label="Sensor readings" hidden>
+          <section class="panel readings-panel">
+            <div class="panel-heading">
+              <div>
+                <h2>Signals from the field</h2>
+                <p>Recent Spark-processed observations, retained for up to 15 minutes.</p>
+              </div>
+              <a class="button secondary" href="/api/export" download
+                ><svg class="icon"><use href="#i-download" /></svg>Export CSV</a
+              >
+            </div>
+            <div class="readings-toolbar">
+              <label
+                >Farm zone<select id="readings-zone">
+                  <option value="all">All zones</option>
+                  <option value="zone-a">Zone A · Tomatoes</option>
+                  <option value="zone-b">Zone B · Olive trees</option>
+                  <option value="zone-c">Zone C · Peppers</option>
+                </select></label
+              ><label
+                >Soil status<select id="readings-status">
+                  <option value="all">All statuses</option>
+                  <option value="normal">Normal</option>
+                  <option value="attention">Needs attention</option>
+                  <option value="alert">Alert</option>
+                </select></label
+              ><span id="readings-count">0 observations</span>
+            </div>
+            <div class="table-scroll">
+              <table>
+                <caption class="sr-only">
+                  Recent processed soil observations. Times use your local timezone.
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Time</th>
+                    <th scope="col">Zone</th>
+                    <th scope="col">Moisture</th>
+                    <th scope="col">Temperature</th>
+                    <th scope="col">pH</th>
+                    <th scope="col">60s avg. moisture</th>
+                    <th scope="col">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="readings-body">
+                  <tr>
+                    <td colspan="7" class="table-empty">
+                      Waiting for Spark to process the first sensor batch.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="table-footer">
+              <span>One observation per zone per processed batch.</span
+              ><span>Full raw readings remain in HDFS.</span>
+            </div>
+          </section>
+        </section>
+        <footer class="page-footer">
+          <span
+            ><svg class="icon"><use href="#i-leaf" /></svg>Fieldwise
+            <span class="footer-dot">·</span> A smarter look below the surface.</span
+          ><span>Simulated data. Real Hadoop &amp; Spark.</span>
+        </footer>
+      </main>
+    </div>
+
+    <dialog id="rules-dialog" aria-labelledby="rules-title">
+      <div class="dialog-header">
+        <div>
+          <span class="dialog-icon"
+            ><svg class="icon"><use href="#i-leaf" /></svg
+          ></span>
+          <h2 id="rules-title">How we read the soil</h2>
+        </div>
+        <button class="round-button" id="close-rules" aria-label="Close demo rules">
+          <svg class="icon"><use href="#i-close" /></svg>
+        </button>
+      </div>
+      <p class="dialog-intro">
+        Spark checks every zone against these configurable demonstration ranges. The most severe
+        reading sets the zone’s status.
+      </p>
+      <div id="rules-content"></div>
+      <div class="dialog-note">
+        <svg class="icon"><use href="#i-info" /></svg>
+        <p>
+          These are educational rules for synthetic data. Real soil targets depend on crop, soil
+          type, and local conditions.
+        </p>
+      </div>
+      <p class="rules-source">
+        Change the ranges in <code>common/farm.json</code> and rebuild to explore different rules.
+      </p>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>

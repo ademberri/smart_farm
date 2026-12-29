@@ -1,0 +1,61 @@
+{
+  "name": "Medjerda demo farm",
+  "zones": [
+    {
+      "id": "zone-a",
+      "name": "Zone A",
+      "crop": "Tomatoes",
+      "area": "0.8 ha",
+      "color": "#46725d",
+      "moisture": 46,
+      "temperature": 23.5,
+      "ph": 6.4
+    },
+    {
+      "id": "zone-b",
+      "name": "Zone B",
+      "crop": "Olive trees",
+      "area": "1.2 ha",
+      "color": "#6e8fa6",
+      "moisture": 39,
+      "temperature": 25.2,
+      "ph": 6.8
+    },
+    {
+      "id": "zone-c",
+      "name": "Zone C",
+      "crop": "Peppers",
+      "area": "0.6 ha",
+      "color": "#bd8b46",
+      "moisture": 52,
+      "temperature": 24.1,
+      "ph": 6.1
+    }
+  ],
+  "rules": {
+    "moisture": {
+      "label": "Soil moisture",
+      "unit": "%",
+      "normal_min": 30,
+      "normal_max": 65,
+      "alert_min": 20,
+      "alert_max": 80
+    },
+    "temperature": {
+      "label": "Soil temperature",
+      "unit": "°C",
+      "normal_min": 10,
+      "normal_max": 35,
+      "alert_min": 5,
+      "alert_max": 40
+    },
+    "ph": {
+      "label": "Soil pH",
+      "unit": "pH",
+      "normal_min": 5.5,
+      "normal_max": 7.5,
+      "alert_min": 4.5,
+      "alert_max": 8.5
+    }
+  }
+}
